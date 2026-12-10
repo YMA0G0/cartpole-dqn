@@ -73,3 +73,7 @@ secrets/
 # Local experiment/visualization originals (published copies live in docs/)
 experiments/visualizations/
 notebooks/
+!notebooks/
+notebooks/*
+!notebooks/CartPole_DQN_Project_Showcase.ipynb
+!notebooks/README.md
