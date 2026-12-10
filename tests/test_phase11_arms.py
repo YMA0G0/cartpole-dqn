@@ -133,6 +133,8 @@ def test_default_agent_biases_not_zero_forced() -> None:
 
 # ---- Baseline configuration invariance ----
 def test_dqn_config_defaults_match_phase10c() -> None:
+    if not BASE10C.exists():
+        pytest.skip("local Phase 10C config not published (see README: Checkpoint policy)")
     cfg10 = load_yaml(BASE10C)
     d = DQNConfig()
     a = cfg10["agent"]

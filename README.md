@@ -78,7 +78,8 @@ src/cartpole_dqn/     package: environment, replay_buffer, network, agent,
 configs/              base / sweep / architecture preset YAMLs
 scripts/              train, evaluate, run_phase11, run_phase11_extended,
                       export_inference_checkpoint, sweep/compare/baseline CLIs
-tests/                pytest suite (121 tests)
+tests/                pytest suite (121 tests; 4 require local run artifacts
+                      that are not published and skip automatically on a fresh clone)
 docs/assets/          figures + rollout GIF used by this README
 docs/phase_reports/   phase evidence reports (machine-local absolute paths
                       replaced with "." in these public copies; content otherwise
