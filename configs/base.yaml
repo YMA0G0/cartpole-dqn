@@ -1,0 +1,46 @@
+# Base configuration for CartPole DQN (single source of truth for defaults)
+project:
+  name: cartpole-dqn
+  env_id: CartPole-v1
+  seed: 42
+
+environment:
+  env_id: CartPole-v1
+  max_episode_steps: 500  # Gymnasium CartPole-v1 default
+
+agent:
+  gamma: 0.99
+  learning_rate: 0.001
+  batch_size: 64
+  hidden_dims: [128, 128]
+  activation: relu
+  # Target network: hard update every N environment steps (default).
+  target_update_steps: 500
+  tau: null              # set (e.g. 0.005) for soft update; null => hard updates
+  max_grad_norm: 10.0
+
+replay_buffer:
+  capacity: 10000
+  min_size: 1000         # warm-up transitions before learning starts
+
+exploration:
+  epsilon_start: 1.0
+  epsilon_end: 0.05
+  epsilon_decay_steps: 200   # denominator in exp(-t/denom)
+  epsilon_decay_mode: episode  # "episode" (assignment default) or "step"
+
+training:
+  num_episodes: 600
+  max_steps_per_episode: 500
+  eval_every_episodes: 50
+  eval_episodes: 10
+  save_every_episodes: 100
+  log_every_episodes: 10
+  device: auto  # auto|cpu|cuda
+  checkpoint_dir: checkpoints
+  results_dir: experiments/raw
+
+evaluation:
+  episodes: 20
+  epsilon: 0.0
+  seeds: [1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1010]

@@ -1,0 +1,3 @@
+name: shallow
+hidden_dims: [128, 128]
+activation: relu

@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Testing / tooling
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Project outputs (keep structure, ignore bulky/generated runtime artifacts)
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.ckpt
+experiments/raw/*
+!experiments/raw/.gitkeep
+experiments/summaries/*
+!experiments/summaries/.gitkeep
+assets/videos/*
+!assets/videos/.gitkeep
+assets/figures/*
+!assets/figures/.gitkeep
+reports/figures/*
+!reports/figures/.gitkeep
+reports/tables/*
+!reports/tables/.gitkeep
+
+# LaTeX build junk
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# OS
+.DS_Store
+Thumbs.db
+
+# --- Publication hygiene (GitHub) ---
+.env
+*.pem
+credentials*
+secrets/
+# All checkpoints ignored by default; the single published inference checkpoint is excepted below.
+*.pt
+*.pth
+*.ckpt
+!checkpoints/cartpole_dqn_b0_final_inference.pt
+# Local experiment/visualization originals (published copies live in docs/)
+experiments/visualizations/
+notebooks/

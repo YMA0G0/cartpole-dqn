@@ -1,0 +1,3 @@
+name: deep
+hidden_dims: [256, 128, 64]
+activation: relu

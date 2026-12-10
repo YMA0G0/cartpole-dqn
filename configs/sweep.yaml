@@ -1,0 +1,34 @@
+# Hyperparameter sweep configuration (Phase 7).
+# Every listed parameter MUST be applied by the sweep runner.
+base_config: configs/base.yaml
+seeds: [42, 123, 456]
+reported_seeds_min: 3
+
+sweep:
+  learning_rates: [0.01, 0.001, 0.0001]
+  hidden_dims:
+    - [64, 64]
+    - [128, 128]
+    - [256, 256]
+  buffer_sizes: [1000, 10000, 50000]
+
+architecture_comparison:
+  architectures: [shallow, deep, wide]
+  seeds: [42, 123, 456]
+  # other settings inherited from base_config unless overridden here
+  control:
+    learning_rate: 0.001
+    buffer_size: 10000
+    batch_size: 64
+    gamma: 0.99
+    target_update_steps: 500
+    epsilon_start: 1.0
+    epsilon_end: 0.05
+    epsilon_decay_steps: 200
+    num_episodes: 600
+
+convergence:
+  # Operational definition (used by experiments/reports).
+  threshold_mean_reward: 475.0
+  window_episodes: 20
+  evaluation_episodes: 10
