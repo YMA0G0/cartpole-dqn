@@ -68,6 +68,8 @@ def train_dqn(config: dict[str, Any]) -> dict[str, Any]:
         initialization=str(agent_cfg.get("initialization", "default")),
         # Phase 11 B2; absent key preserves standard DQN target.
         double_dqn=bool(agent_cfg.get("double_dqn", False)),
+        # Phase 11B-S1: loss type ("mse" or "huber")
+        loss_type=str(agent_cfg.get("loss_type", "mse")),
     )
     hidden_dims = tuple(int(x) for x in agent_cfg.get("hidden_dims", [128, 128]))
     agent = DQNAgent(

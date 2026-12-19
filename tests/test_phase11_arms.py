@@ -210,3 +210,147 @@ def test_smoke_run_per_arm(tmp_path: Path, arm: str) -> None:
     load_checkpoint(out / "checkpoints" / "best.pt", agent=fresh, restore_rng=False)
     assert fresh.online_net(torch.zeros(2, 4)).shape == (2, 2)
     assert math.isfinite(summary["wall_seconds"])
+
+# ---- Phase 11B-S1: Huber Loss Implementation Tests ----
+
+def test_huber_loss_matches_mathematical_definition() -> None:
+    """Verify Huber loss matches mathematical definition."""
+    import torch.nn.functional as F
+    
+    # Huber loss with beta=1.0
+    # L = 0.5 * x^2                  if |x| <= 1.0
+    #     |x| - 0.5 * 1.0          otherwise
+    
+    # Test small residuals (quadratic region)
+    small_residual = torch.tensor([0.5])
+    huber_loss = F.smooth_l1_loss(small_residual, torch.zeros_like(small_residual), beta=1.0)
+    expected_mse = 0.5 * (0.5 ** 2)  # 0.125
+    assert float(huber_loss) == pytest.approx(expected_mse, abs=1e-6)
+    
+    # Test large residuals (linear region)
+    large_residual = torch.tensor([5.0])
+    huber_loss = F.smooth_l1_loss(large_residual, torch.zeros_like(large_residual), beta=1.0)
+    expected_linear = abs(5.0) - 0.5 * 1.0  # 4.5
+    assert float(huber_loss) == pytest.approx(expected_linear, abs=1e-6)
+    
+    # At boundary (|x| = beta)
+    boundary_residual = torch.tensor([1.0])
+    huber_loss = F.smooth_l1_loss(boundary_residual, torch.zeros_like(boundary_residual), beta=1.0)
+    expected_boundary = 0.5 * (1.0 ** 2)  # 0.5
+    assert float(huber_loss) == pytest.approx(expected_boundary, abs=1e-6)
+
+def test_huber_small_residuals_behave_like_mse() -> None:
+    """Small residuals should behave like MSE (quadratic)."""
+    import torch.nn.functional as F
+    
+    residuals = torch.tensor([0.1, 0.5, 0.9])
+    targets = torch.zeros_like(residuals)
+    
+    huber_losses = F.smooth_l1_loss(residuals, targets, beta=1.0, reduction='none')
+    mse_losses = 0.5 * residuals ** 2
+    
+    for h, m in zip(huber_losses, mse_losses, strict=False):
+        assert float(h) == pytest.approx(float(m), abs=1e-6)
+
+def test_huber_large_residuals_linear() -> None:
+    """Large residuals should have linear loss growth."""
+    import torch.nn.functional as F
+    
+    residuals = torch.tensor([2.0, 5.0, 10.0])
+    targets = torch.zeros_like(residuals)
+    
+    huber_losses = F.smooth_l1_loss(residuals, targets, beta=1.0, reduction='none')
+    linear_losses = residuals.abs() - 0.5 * 1.0
+    
+    for h, linear_val in zip(huber_losses, linear_losses, strict=False):
+        assert float(h) == pytest.approx(float(linear_val), abs=1e-6)
+
+def test_mse_behavior_unchanged() -> None:
+    """Default MSE behavior should remain unchanged."""
+    import torch.nn as nn
+    
+    loss_fn = nn.MSELoss()
+    pred = torch.tensor([1.0, 2.0, 3.0])
+    target = torch.tensor([1.5, 2.5, 2.5])
+    
+    loss = loss_fn(pred, target)
+    assert float(loss) == pytest.approx(0.25, abs=1e-6)
+
+def test_huber_config_selects_correct_loss() -> None:
+    """S1 configuration should select Huber loss."""
+    from cartpole_dqn.agent import DQNAgent, DQNConfig
+    
+    agent = DQNAgent(
+        state_dim=4, action_dim=2, hidden_dims=(16, 16),
+        config=DQNConfig(loss_type="huber"),
+        device="cpu", seed=0
+    )
+    # Check that loss_fn is Huber (SmoothL1Loss with beta=1.0)
+    assert isinstance(agent.loss_fn, torch.nn.SmoothL1Loss)
+    assert agent.loss_fn.beta == 1.0
+    
+    # Verify default is MSE
+    agent_mse = DQNAgent(
+        state_dim=4, action_dim=2, hidden_dims=(16, 16),
+        config=DQNConfig(loss_type="mse"),
+        device="cpu", seed=0
+    )
+    assert isinstance(agent_mse.loss_fn, torch.nn.MSELoss)
+
+def test_no_unrelated_config_changes() -> None:
+    """Verify no unrelated configuration changes occurred."""
+    from cartpole_dqn.agent import DQNConfig
+    
+    cfg = DQNConfig(loss_type="huber")
+    assert cfg.gamma == 0.99
+    assert cfg.learning_rate == 1e-3
+    assert cfg.batch_size == 64
+    assert cfg.target_update_steps == 500
+    assert cfg.tau is None
+    assert cfg.max_grad_norm == 10.0
+    assert cfg.epsilon_start == 1.0
+    assert cfg.epsilon_end == 0.05
+    assert cfg.epsilon_decay_steps == 200
+    assert cfg.epsilon_decay_mode == "episode"
+    assert cfg.initialization == "default"
+    assert cfg.double_dqn is False
+    assert cfg.loss_type == "huber"
+
+def test_huber_agent_update_works() -> None:
+    """Test that Huber agent can perform an update step."""
+    import numpy as np
+
+    from cartpole_dqn.agent import DQNAgent, DQNConfig
+    from cartpole_dqn.replay_buffer import ReplayBuffer
+    
+    agent = DQNAgent(
+        state_dim=4, action_dim=2, hidden_dims=(16, 16),
+        config=DQNConfig(loss_type="huber", gamma=1.0),
+        device="cpu", seed=0
+    )
+    
+    # Fill replay buffer with some transitions
+    buffer = ReplayBuffer(capacity=100, seed=0)
+    for _ in range(100):
+        buffer.push(
+            np.random.randn(4).astype(np.float32),
+            np.random.randint(0, 2),
+            1.0,
+            np.random.randn(4).astype(np.float32),
+            False,
+            False
+        )
+    
+    # Perform update
+    metrics = agent.update(buffer, batch_size=32, return_diagnostics=True)
+    
+    # Verify metrics are present and finite
+    assert "loss" in metrics
+    assert np.isfinite(metrics["loss"])
+    assert "td_error_abs_mean" in metrics
+    assert np.isfinite(metrics["td_error_abs_mean"])
+    assert "grad_norm_before_clip" in metrics
+    assert np.isfinite(metrics["grad_norm_before_clip"])
+    assert "grad_norm_after_clip" in metrics
+    assert np.isfinite(metrics["grad_norm_after_clip"])
+

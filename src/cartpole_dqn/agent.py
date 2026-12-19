@@ -72,6 +72,8 @@ class DQNConfig:
     # Phase 11 B2: False = original max-target DQN (default, unchanged);
     # True = Double DQN (online argmax selects, target evaluates).
     double_dqn: bool = False
+    # Phase 11B-S1: "mse" (default) or "huber" with beta=1.0
+    loss_type: str = "mse"
 
 
 class DQNAgent:
@@ -103,7 +105,11 @@ class DQNAgent:
             p.requires_grad_(False)
 
         self.optimizer = torch.optim.Adam(self.online_net.parameters(), lr=self.config.learning_rate)
-        self.loss_fn = nn.MSELoss()
+        # Phase 11B-S1: loss function selection (MSE or Huber with beta=1.0)
+        if self.config.loss_type == "huber":
+            self.loss_fn = nn.SmoothL1Loss(beta=1.0)
+        else:
+            self.loss_fn = nn.MSELoss()
         self.total_env_steps = 0
         self.total_updates = 0
 
