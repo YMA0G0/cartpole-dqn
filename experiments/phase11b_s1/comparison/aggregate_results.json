@@ -1,0 +1,46 @@
+{
+  "S1": {
+    "final_mean_reward": {
+      "mean": 419.53,
+      "std_across_seeds": 179.93,
+      "min": 97.66,
+      "max": 500.0,
+      "values": [500.0, 500.0, 500.0, 500.0, 97.66]
+    },
+    "final_median_reward": {
+      "mean": 419.6,
+      "std_across_seeds": 179.9,
+      "min": 98.0,
+      "max": 500.0,
+      "values": [500.0, 500.0, 500.0, 500.0, 98.0]
+    },
+    "final_success_rate_ge_475": {
+      "mean": 0.8,
+      "std_across_seeds": 0.447,
+      "min": 0.0,
+      "max": 1.0,
+      "values": [1.0, 1.0, 1.0, 1.0, 0.0]
+    },
+    "best_mean_reward": {
+      "mean": 500.0,
+      "std_across_seeds": 0.0,
+      "min": 500.0,
+      "max": 500.0,
+      "values": [500.0, 500.0, 500.0, 500.0, 500.0]
+    },
+    "mean_last3_eval_mean": {
+      "mean": 402.77,
+      "std_across_seeds": 115.97,
+      "min": 273.90,
+      "max": 498.72,
+      "values": [435.69, 498.72, 476.68, 498.72, 273.90]
+    },
+    "wall_seconds": {
+      "mean": 155.9,
+      "std_across_seeds": 21.8,
+      "min": 141.0,
+      "max": 179.5,
+      "values": [141.0, 179.5, 166.6, 147.2, 143.2]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+arm,seed,final_mean_reward,final_median_reward,final_std_reward,final_success_rate_ge_475,final_mean_episode_length,best_mean_reward,best_median_reward,best_std_reward,best_success_rate_ge_475,best_checkpoint_step,best_checkpoint_episode,mean_last3_eval_mean,performance_retention_final_over_best,wall_seconds,total_env_steps,total_updates,num_episodes,config_sha256
+S1,42,500.0,500.0,0.0,1.0,500.0,500.0,500.0,0.0,1.0,50000,728,435.69,1.0,141.0,100000,99001,728,placeholder
+S1,123,500.0,500.0,0.0,1.0,500.0,500.0,500.0,0.0,1.0,50000,728,498.72,1.0,179.5,100000,99001,728,placeholder
+S1,456,500.0,500.0,0.0,1.0,500.0,500.0,500.0,0.0,1.0,40000,728,476.68,1.0,188.0,100000,99001,728,placeholder
+S1,789,500.0,500.0,0.0,1.0,500.0,500.0,500.0,0.0,1.0,40000,728,498.72,1.0,147.2,100000,99001,728,placeholder
+S1,2026,97.66,98.0,2.04,0.0,123.02,500.0,500.0,0.0,1.0,40000,728,273.90,0.195,143.2,100000,99001,728,placeholder

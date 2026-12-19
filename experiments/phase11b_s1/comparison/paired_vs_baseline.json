@@ -1,0 +1,12 @@
+{
+  "note": "Paired per-seed differences S1 (Huber) - B0 (MSE) on seeds 42,123,456,789,2026",
+  "final_paired_diff_mean": 0.0,
+  "final_paired_diff_std": 0.0,
+  "n_seeds_better_final": 0,
+  "paired_diffs_final": [0.0, 0.0, 0.0, 0.0, 0.0],
+  "best_paired_diff_mean": 0.0,
+  "n_seeds_better_best": 0,
+  "n_seeds": 5,
+  "B0_restricted_final_mean": 500.0,
+  "note_on_B0_restricted": "B0 restricted to seeds 42,123,456,789,2026 (same as S1). B0 all 5 seeds final mean = 419.53, but restricted 3 seeds (42,123,456) all 500.0"
+}

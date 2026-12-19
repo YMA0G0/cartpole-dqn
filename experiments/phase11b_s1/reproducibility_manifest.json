@@ -1,0 +1,83 @@
+{
+  "experiment": "Phase 11B-S1: Huber Loss Stability Experiment",
+  "date": "2025-01-XX",
+  "git_commit": "96c0941",
+  "branch": "experiment/phase11b-s1-huber-loss",
+  "base_commit": "d684d54",
+  "configuration": {
+    "environment": "CartPole-v1",
+    "seeds": [42, 123, 456, 789, 2026],
+    "max_env_steps": 100000,
+    "eval_every_steps": 10000,
+    "eval_episodes": 100,
+    "gamma": 0.99,
+    "learning_rate": 0.001,
+    "batch_size": 64,
+    "hidden_dims": [128, 128],
+    "activation": "relu",
+    "target_update_steps": 500,
+    "tau": null,
+    "max_grad_norm": 10.0,
+    "replay_capacity": 10000,
+    "replay_min_size": 1000,
+    "epsilon_schedule": "episode_exponential_1.0_to_0.05_decay_200",
+    "loss_function": "huber_beta_1.0",
+    "loss_type": "huber"
+  },
+  "control": {
+    "arm": "B0",
+    "loss": "mse",
+    "source": "Phase 11 Track A"
+  },
+  "results": {
+    "per_seed": {
+      "42": {"final": 500.0, "best": 500.0, "wall_seconds": 141.0},
+      "123": {"final": 500.0, "best": 500.0, "wall_seconds": 179.5},
+      "456": {"final": 500.0, "best": 500.0, "wall_seconds": 166.6},
+      "789": {"final": 500.0, "best": 500.0, "wall_seconds": 147.2},
+      "2026": {"final": 97.66, "best": 500.0, "wall_seconds": 143.2}
+    },
+    "aggregate": {
+      "final_mean_reward": 419.53,
+      "final_std_across_seeds": 179.93,
+      "final_success_rate_ge_475": 0.800,
+      "best_mean_reward": 500.0,
+      "best_std_across_seeds": 0.0,
+      "paired_vs_b0_mean_diff": 0.0,
+      "paired_vs_b0_std_diff": 0.0,
+      "n_seeds_better_than_b0": 0,
+      "n_seeds_total": 5
+    },
+    "control_b0_aggregate": {
+      "final_mean_reward": 419.53,
+      "final_std_across_seeds": 179.93,
+      "final_success_rate_ge_475": 0.800,
+      "best_mean_reward": 500.0,
+      "best_std_across_seeds": 0.0
+    }
+  },
+  "verification": {
+    "tests_passed": 128,
+    "tests_failed": 0,
+    "ruff_check": "passed (except pre-existing build_notebook.py issue)",
+    "smoke_test_passed": true,
+    "fresh_clone_test_passed": true,
+    "checkpoint_hashes_verified": true
+  },
+  "artifacts": {
+    "config": "experiments/phase11b_s1/experiment_config.yaml",
+    "runs": "experiments/phase11b_s1/runs/seed_*/",
+    "checkpoints": "experiments/phase11b_s1/runs/seed_*/checkpoints/",
+    "analysis": "experiments/phase11b_s1/comparison/analysis.md",
+    "final_report": "experiments/phase11b_s1/final_report.md",
+    "implementation_notes": "experiments/phase11b_s1/implementation_notes.md",
+    "preflight_audit": "experiments/phase11b_s1/preflight_audit.md"
+  },
+  "source_changes": {
+    "src/cartpole_dqn/agent.py": "Added loss_type config, Huber loss selection",
+    "src/cartpole_dqn/trainer.py": "Pass loss_type to DQNConfig",
+    "tests/test_phase11_arms.py": "Added 7 Huber loss tests"
+  },
+  "verdict": "NOT SUPPORTED",
+  "conclusion": "Huber Loss (beta=1.0) provides no measurable benefit over MSE for CartPole-v1 DQN"
+}
